@@ -1,0 +1,81 @@
+{
+  "_note1": "KEEP THIS FILE! Check it into a version control system (VCS) like git.",
+  "_note2": "ObjectBox manages crucial IDs for your object model. See docs for details.",
+  "_note3": "If you have VCS merge conflicts, you must resolve them according to ObjectBox docs.",
+  "entities": [
+    {
+      "id": "1:5017508020365663480",
+      "lastPropertyId": "2:6401318636405746457",
+      "name": "AppPreferences",
+      "properties": [
+        {
+          "id": "1:8242076491846681141",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:6401318636405746457",
+          "name": "onboardingCompleted",
+          "type": 1
+        }
+      ],
+      "relations": []
+    },
+    {
+      "id": "2:3160787626089080168",
+      "lastPropertyId": "7:8691905470286145323",
+      "name": "QrScan",
+      "properties": [
+        {
+          "id": "1:5501094979097831464",
+          "name": "id",
+          "type": 6,
+          "flags": 1
+        },
+        {
+          "id": "2:8833732387318942755",
+          "name": "rawValue",
+          "type": 9
+        },
+        {
+          "id": "3:6581650406415006301",
+          "name": "type",
+          "type": 9
+        },
+        {
+          "id": "4:4914429172658865749",
+          "name": "scannedAt",
+          "type": 10
+        },
+        {
+          "id": "5:1019934197603325854",
+          "name": "title",
+          "type": 9
+        },
+        {
+          "id": "6:7845271564816973803",
+          "name": "notes",
+          "type": 9
+        },
+        {
+          "id": "7:8691905470286145323",
+          "name": "origin",
+          "type": 9
+        }
+      ],
+      "relations": []
+    }
+  ],
+  "lastEntityId": "2:3160787626089080168",
+  "lastIndexId": "0:0",
+  "lastRelationId": "0:0",
+  "lastSequenceId": "0:0",
+  "modelVersion": 5,
+  "modelVersionParserMinimum": 5,
+  "retiredEntityUids": [],
+  "retiredIndexUids": [],
+  "retiredPropertyUids": [],
+  "retiredRelationUids": [],
+  "version": 1
+}
