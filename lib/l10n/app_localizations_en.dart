@@ -531,6 +531,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrUpdated => 'QR code updated';
 
   @override
+  String get almostReady => 'Almost ready';
+
+  @override
+  String get finishingThingsUp => 'Finishing things up...';
+
+  @override
+  String get clearPrefs => 'Clear prefs';
+
+  @override
+  String get apphudLogout => 'AppHud logout';
+
+  @override
+  String get sharedPreferencesCleared => 'SharedPreferences cleared';
+
+  @override
+  String get apphudLoggedOut => 'AppHud logged out';
+
+  @override
   String get errorLoadPlans =>
       'Unable to load subscription plans. Please check your internet connection and try again.';
 

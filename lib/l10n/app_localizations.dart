@@ -1064,6 +1064,42 @@ abstract class AppLocalizations {
   /// **'QR code updated'**
   String get qrUpdated;
 
+  /// No description provided for @almostReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Almost ready'**
+  String get almostReady;
+
+  /// No description provided for @finishingThingsUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing things up...'**
+  String get finishingThingsUp;
+
+  /// No description provided for @clearPrefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear prefs'**
+  String get clearPrefs;
+
+  /// No description provided for @apphudLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'AppHud logout'**
+  String get apphudLogout;
+
+  /// No description provided for @sharedPreferencesCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'SharedPreferences cleared'**
+  String get sharedPreferencesCleared;
+
+  /// No description provided for @apphudLoggedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'AppHud logged out'**
+  String get apphudLoggedOut;
+
   /// No description provided for @errorLoadPlans.
   ///
   /// In en, this message translates to:

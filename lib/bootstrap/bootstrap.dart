@@ -1,5 +1,6 @@
 import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +18,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   // Request App Tracking Transparency authorization
   final status = await AppTrackingTransparency.trackingAuthorizationStatus;
@@ -33,7 +35,9 @@ Future<void> bootstrap() async {
 
   // Initialise SDKs before the widget tree is built
   if (Firebase.apps.isEmpty) {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
   }
   await AnalyticsService.init(appMetricaApiKey: appMetricaApiKey);
   await ApphudService.init(apphudApiKey);
@@ -48,7 +52,9 @@ Future<void> bootstrap() async {
       overrides: [
         objectBoxServiceProvider.overrideWithValue(objectBox),
         sharedPreferencesProvider.overrideWithValue(sharedPreferences),
-        appPreferencesRepositoryProvider.overrideWith((ref) => SharedPrefsAppPreferencesRepository(sharedPreferences)),
+        appPreferencesRepositoryProvider.overrideWith(
+          (ref) => SharedPrefsAppPreferencesRepository(sharedPreferences),
+        ),
       ],
       child: const QrMasterApp(),
     ),

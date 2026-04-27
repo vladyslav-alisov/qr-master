@@ -5,6 +5,7 @@ import 'package:qr_master/app/theme/app_theme.dart';
 import 'package:qr_master/app/router/app_router.dart';
 import 'package:qr_master/core/constants/app_spacing.dart';
 import 'package:qr_master/core/widgets/app_primary_button.dart';
+import 'package:qr_master/core/services/apphud_service.dart';
 import 'package:qr_master/features/onboarding/presentation/controllers/onboarding_controller.dart';
 import 'package:qr_master/features/onboarding/presentation/widgets/onboarding_illustration.dart';
 import 'package:qr_master/features/onboarding/presentation/widgets/onboarding_page_content.dart';
@@ -60,7 +61,10 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 
   Future<void> _handlePrimaryAction(int totalPages) async {
     if (_currentPage < totalPages - 1) {
-      await _pageController.nextPage(duration: const Duration(milliseconds: 280), curve: Curves.easeOutCubic);
+      await _pageController.nextPage(
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+      );
       return;
     }
 
@@ -76,12 +80,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       return;
     }
 
-    // Show paywall as a full-screen dialog.  Whether the user subscribes or
-    // dismisses, we continue to the main app afterwards.
-    await context.pushNamed(AppRoute.paywall.name);
-
-    if (!mounted) return;
-    context.goNamed(AppRoute.home.name);
+    await _continueAfterOnboarding();
   }
 
   Future<void> _handleSkip() async {
@@ -98,9 +97,25 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
       // but maybe they'll see onboarding again. For now, just continue.
     }
 
-    await context.pushNamed(AppRoute.paywall.name);
+    await _continueAfterOnboarding();
+  }
 
-    if (!mounted) return;
+  Future<void> _continueAfterOnboarding() async {
+    final hasPremiumAccess = await ref.read(subscriptionStatusProvider.future);
+
+    if (!mounted) {
+      return;
+    }
+
+    if (!hasPremiumAccess) {
+      await context.pushNamed(AppRoute.paywall.name);
+      ref.invalidate(subscriptionStatusProvider);
+    }
+
+    if (!mounted) {
+      return;
+    }
+
     context.goNamed(AppRoute.home.name);
   }
 
@@ -112,7 +127,9 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     ref.listen<AsyncValue<void>>(onboardingControllerProvider, (prev, next) {
       next.whenOrNull(
         error: (error, stackTrace) {
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.toString())));
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(error.toString())));
         },
       );
     });
@@ -133,7 +150,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFEAF6FF), AppColors.surface, AppColors.surface],
+                colors: [
+                  Color(0xFFEAF6FF),
+                  AppColors.surface,
+                  AppColors.surface,
+                ],
                 stops: [0, 0.46, 1],
               ),
             ),
@@ -147,7 +168,8 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       child: PageView.builder(
                         controller: _pageController,
                         itemCount: pages.length,
-                        onPageChanged: (index) => setState(() => _currentPage = index),
+                        onPageChanged: (index) =>
+                            setState(() => _currentPage = index),
                         itemBuilder: (context, index) {
                           final page = pages[index];
 
@@ -155,17 +177,32 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                             return Row(
                               children: [
                                 Expanded(
-                                  child: _OnboardingHero(page: page, index: index, isWide: true),
+                                  child: _OnboardingHero(
+                                    page: page,
+                                    index: index,
+                                    isWide: true,
+                                  ),
                                 ),
-                                Expanded(child: _OnboardingTextSection(page: page, isWide: true)),
+                                Expanded(
+                                  child: _OnboardingTextSection(
+                                    page: page,
+                                    isWide: true,
+                                  ),
+                                ),
                               ],
                             );
                           }
 
                           return Column(
                             children: [
-                              _OnboardingHero(page: page, index: index, isWide: false),
-                              Expanded(child: _OnboardingTextSection(page: page)),
+                              _OnboardingHero(
+                                page: page,
+                                index: index,
+                                isWide: false,
+                              ),
+                              Expanded(
+                                child: _OnboardingTextSection(page: page),
+                              ),
                             ],
                           );
                         },
@@ -190,14 +227,17 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                           const SizedBox(height: AppSpacing.xl),
                           AppPrimaryButton(
                             label: isLastPage ? l10n.getStarted : l10n.next,
-                            onPressed: isSaving ? null : () => _handlePrimaryAction(pages.length),
+                            onPressed: isSaving
+                                ? null
+                                : () => _handlePrimaryAction(pages.length),
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           TextButton(
                             onPressed: isSaving ? null : _handleSkip,
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.textSecondary,
-                              textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
+                              textStyle: Theme.of(context).textTheme.bodyLarge
+                                  ?.copyWith(fontWeight: FontWeight.w500),
                             ),
                             child: Text(l10n.skip),
                           ),
@@ -216,7 +256,11 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
 }
 
 class _OnboardingHero extends StatelessWidget {
-  const _OnboardingHero({required this.page, required this.index, required this.isWide});
+  const _OnboardingHero({
+    required this.page,
+    required this.index,
+    required this.isWide,
+  });
 
   final OnboardingPageContent page;
   final int index;
@@ -232,9 +276,11 @@ class _OnboardingHero extends StatelessWidget {
         Text(
           page.heading,
           textAlign: TextAlign.center,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineLarge?.copyWith(fontSize: 29, fontWeight: FontWeight.w700, letterSpacing: -0.8),
+          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+            fontSize: 29,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.8,
+          ),
         ),
         SizedBox(height: isWide ? 24 : 20),
         if (imageAssetPath != null)
@@ -285,9 +331,11 @@ class _OnboardingTextSection extends StatelessWidget {
             child: Text(
               page.description!,
               textAlign: TextAlign.center,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: AppColors.textSecondary, fontSize: 16, height: 1.35),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                color: AppColors.textSecondary,
+                fontSize: 16,
+                height: 1.35,
+              ),
             ),
           ),
         ],

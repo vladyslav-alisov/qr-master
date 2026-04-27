@@ -19,12 +19,7 @@ class HomePage extends ConsumerWidget {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.only(
-            left: 24,
-            right: 24,
-            top: kToolbarHeight,
-            bottom: 24,
-          ),
+          padding: const EdgeInsets.only(left: 24, right: 24, top: kToolbarHeight, bottom: 24),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
               const HomeHeader(),
@@ -37,10 +32,7 @@ class HomePage extends ConsumerWidget {
               const SizedBox(height: 28),
               RecentActivitySection(
                 activities: activities,
-                onActivityTap: (activity) => context.pushNamed(
-                  AppRoute.historyDetail.name,
-                  extra: activity.scan,
-                ),
+                onActivityTap: (activity) => context.pushNamed(AppRoute.historyDetail.name, extra: activity.scan),
               ),
             ]),
           ),

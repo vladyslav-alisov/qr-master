@@ -8,6 +8,7 @@ import 'package:qr_master/core/services/ad_mob_service.dart';
 import 'package:qr_master/core/services/analytics_service.dart';
 import 'package:qr_master/core/services/apphud_service.dart';
 import 'package:qr_master/core/services/usage_limit_service.dart';
+import 'package:qr_master/core/widgets/ad_loading_overlay.dart';
 import 'package:qr_master/core/widgets/app_tab_header.dart';
 import 'package:qr_master/features/app_shell/presentation/controllers/home_tab_controller.dart';
 import 'package:qr_master/features/scan/domain/scan_result.dart';
@@ -172,11 +173,16 @@ class _ScanTabState extends ConsumerState<ScanTab>
                     return;
                   }
 
+                  await _showPreResultInterstitialIfNeeded(context);
+
+                  if (!context.mounted) {
+                    return;
+                  }
+
                   await context.pushNamed(
                     AppRoute.scanResult.name,
                     extra: result,
                   );
-                  await _showPostScanInterstitialIfNeeded();
 
                   if (!mounted) {
                     return;
@@ -215,11 +221,16 @@ class _ScanTabState extends ConsumerState<ScanTab>
                   return;
                 }
 
+                await _showPreResultInterstitialIfNeeded(context);
+
+                if (!context.mounted) {
+                  return;
+                }
+
                 await context.pushNamed(
                   AppRoute.scanResult.name,
                   extra: result,
                 );
-                await _showPostScanInterstitialIfNeeded();
               },
             ),
           ],
@@ -228,7 +239,7 @@ class _ScanTabState extends ConsumerState<ScanTab>
     );
   }
 
-  Future<void> _showPostScanInterstitialIfNeeded() async {
+  Future<void> _showPreResultInterstitialIfNeeded(BuildContext context) async {
     try {
       final shouldShowAds = await ref.read(adsEnabledProvider.future);
 
@@ -236,7 +247,14 @@ class _ScanTabState extends ConsumerState<ScanTab>
         return;
       }
 
-      await ref.read(adMobServiceProvider).showInterstitialAd();
+      if (!context.mounted) {
+        return;
+      }
+
+      await showAdLoadingOverlay(
+        context: context,
+        action: () => ref.read(adMobServiceProvider).showInterstitialAd(),
+      );
     } catch (_) {
       // Ad display should never block the scanner result flow.
     }

@@ -544,6 +544,24 @@ class AppLocalizationsRu extends AppLocalizations {
   String get qrUpdated => 'QR-код обновлён';
 
   @override
+  String get almostReady => 'Почти готово';
+
+  @override
+  String get finishingThingsUp => 'Завершаем подготовку...';
+
+  @override
+  String get clearPrefs => 'Очистить настройки';
+
+  @override
+  String get apphudLogout => 'Выйти из AppHud';
+
+  @override
+  String get sharedPreferencesCleared => 'SharedPreferences очищены';
+
+  @override
+  String get apphudLoggedOut => 'Выход из AppHud выполнен';
+
+  @override
   String get errorLoadPlans =>
       'Не удалось загрузить подписки. Пожалуйста, проверьте интернет-соединение и попробуйте снова.';
 

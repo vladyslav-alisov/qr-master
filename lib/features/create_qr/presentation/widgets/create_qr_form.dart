@@ -3,8 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:qr_master/app/router/app_router.dart';
 import 'package:qr_master/app/theme/app_theme.dart';
+import 'package:qr_master/core/services/ad_mob_service.dart';
 import 'package:qr_master/core/services/apphud_service.dart';
 import 'package:qr_master/core/services/usage_limit_service.dart';
+import 'package:qr_master/core/widgets/ad_loading_overlay.dart';
 import 'package:qr_master/core/widgets/app_primary_button.dart';
 import 'package:qr_master/features/app_shell/presentation/controllers/home_tab_controller.dart';
 import 'package:qr_master/features/create_qr/presentation/controllers/create_qr_controller.dart';
@@ -267,11 +269,41 @@ class CreateQrForm extends ConsumerWidget {
       return;
     }
 
-    controller.generateQr(
+    if (!context.mounted) {
+      return;
+    }
+
+    await _showPreResultInterstitialIfNeeded(context, ref);
+
+    await controller.generateQr(
       primary: primary,
       secondary: secondary,
       tertiary: tertiary,
     );
+  }
+
+  Future<void> _showPreResultInterstitialIfNeeded(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    try {
+      final shouldShowAds = await ref.read(adsEnabledProvider.future);
+
+      if (!shouldShowAds) {
+        return;
+      }
+
+      if (!context.mounted) {
+        return;
+      }
+
+      await showAdLoadingOverlay(
+        context: context,
+        action: () => ref.read(adMobServiceProvider).showInterstitialAd(),
+      );
+    } catch (_) {
+      // Ad display should never block QR creation.
+    }
   }
 
   void _selectType(WidgetRef ref, CreateQrType type) {
