@@ -542,4 +542,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get qrUpdated => 'QR-код обновлён';
+
+  @override
+  String get errorLoadPlans =>
+      'Не удалось загрузить подписки. Пожалуйста, проверьте интернет-соединение и попробуйте снова.';
+
+  @override
+  String get errorPurchaseFailed =>
+      'Ошибка при покупке. Пожалуйста, попробуйте еще раз.';
+
+  @override
+  String get errorRestoreFailed =>
+      'Ошибка при восстановлении покупок. Пожалуйста, попробуйте еще раз.';
+
+  @override
+  String get errorUnknown =>
+      'Произошла непредвиденная ошибка. Пожалуйста, попробуйте еще раз.';
 }

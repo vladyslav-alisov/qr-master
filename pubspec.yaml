@@ -57,6 +57,12 @@ dependencies:
   flutter_dotenv: ^5.2.1
   appsflyer_sdk: ^6.17.9+1-rc1
   app_tracking_transparency: ^2.0.6+1
+  google_mobile_ads: ^8.0.0
+  firebase_core: ^4.7.0
+  firebase_analytics: ^12.3.0
+  appmetrica_plugin: ^4.0.0
+  lottie: ^3.1.2
+
 
 dev_dependencies:
   flutter_test:
@@ -86,6 +92,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/animations/
     - assets/images/
     - assets/images/onboarding/
     - .env

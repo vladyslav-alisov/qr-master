@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_master/app/theme/app_theme.dart';
+import 'package:qr_master/core/services/analytics_service.dart';
+import 'package:qr_master/core/widgets/ad_banner.dart';
 import 'package:qr_master/features/app_shell/presentation/controllers/home_tab_controller.dart';
 import 'package:qr_master/features/app_shell/presentation/widgets/app_bottom_nav_bar.dart';
 import 'package:qr_master/features/home/presentation/pages/home_page.dart';
@@ -29,16 +31,29 @@ class AppShell extends ConsumerWidget {
           top: false,
           child: IndexedStack(
             index: currentTab.index,
-            children: const [HomePage(), ScanTab(), CreateQrTab(), MyQrTab(), HistoryTab()],
+            children: const [
+              HomePage(),
+              ScanTab(),
+              CreateQrTab(),
+              MyQrTab(),
+              HistoryTab(),
+            ],
           ),
         ),
         bottomNavigationBar: DecoratedBox(
           decoration: const BoxDecoration(color: AppColors.surface),
-          child: AppBottomNavBar(
-            currentTab: currentTab,
-            onTabSelected: (tab) {
-              ref.read(homeTabControllerProvider.notifier).setTab(tab);
-            },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AdBanner(),
+              AppBottomNavBar(
+                currentTab: currentTab,
+                onTabSelected: (tab) {
+                  AnalyticsService.logTabSelected(tab);
+                  ref.read(homeTabControllerProvider.notifier).setTab(tab);
+                },
+              ),
+            ],
           ),
         ),
       ),

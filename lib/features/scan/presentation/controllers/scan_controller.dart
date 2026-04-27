@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:qr_master/core/services/analytics_service.dart';
 import 'package:qr_master/features/scan/data/services/scan_service.dart';
 import 'package:qr_master/features/scan/domain/scan_result.dart';
 
@@ -71,6 +72,7 @@ class ScanController extends Notifier<ScanState> {
       isFlashOn: false,
     );
 
+    AnalyticsService.logQrScanned(type: result.type, source: 'camera');
     return result;
   }
 
@@ -106,6 +108,7 @@ class ScanController extends Notifier<ScanState> {
           lastResult: result,
           isFlashOn: false,
         );
+        AnalyticsService.logQrScanned(type: result.type, source: 'gallery');
         return result;
       }
     } catch (error) {
@@ -131,10 +134,7 @@ class ScanController extends Notifier<ScanState> {
       await _scanService.stop();
     }
 
-    state = state.copyWith(
-      isScannerActive: shouldBeActive,
-      isFlashOn: false,
-    );
+    state = state.copyWith(isScannerActive: shouldBeActive, isFlashOn: false);
   }
 
   Future<void> switchCamera() async {

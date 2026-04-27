@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:qr_master/app/router/app_router.dart';
 import 'package:qr_master/app/theme/app_theme.dart';
 import 'package:qr_master/core/services/apphud_service.dart';
+import 'package:qr_master/core/services/usage_limit_service.dart';
 import 'package:qr_master/core/widgets/app_primary_button.dart';
 import 'package:qr_master/features/app_shell/presentation/controllers/home_tab_controller.dart';
 import 'package:qr_master/features/create_qr/presentation/controllers/create_qr_controller.dart';
@@ -46,7 +47,12 @@ class CreateQrForm extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.contentType, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 16)),
+            Text(
+              l10n.contentType,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontSize: 16),
+            ),
             const SizedBox(height: 14),
             Row(
               children: [
@@ -94,11 +100,17 @@ class CreateQrForm extends ConsumerWidget {
                 primaryController: primaryController,
                 secondaryController: secondaryController,
                 tertiaryController: tertiaryController,
-                onSubmitted: () => _handleGenerate(context, state, controller, l10n, ref),
+                onSubmitted: () =>
+                    _handleGenerate(context, state, controller, l10n, ref),
               ),
             ),
             const SizedBox(height: 28),
-            Text(l10n.designOptions, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 16)),
+            Text(
+              l10n.designOptions,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontSize: 16),
+            ),
             const SizedBox(height: 14),
             GestureDetector(
               onTap: () {
@@ -149,7 +161,11 @@ class CreateQrForm extends ConsumerWidget {
                         ),
                         Text(
                           l10n.proFeature,
-                          style: const TextStyle(color: Color(0xFF9EA2AA), fontSize: 14, fontWeight: FontWeight.w500),
+                          style: const TextStyle(
+                            color: Color(0xFF9EA2AA),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ],
                     ),
@@ -159,9 +175,14 @@ class CreateQrForm extends ConsumerWidget {
             ),
             const SizedBox(height: 22),
             AppPrimaryButton(
-              label: state.isGenerating ? l10n.generating : l10n.generateQrCodeButton,
+              label: state.isGenerating
+                  ? l10n.generating
+                  : l10n.generateQrCodeButton,
               isLoading: state.isGenerating,
-              onPressed: state.isGenerating ? null : () => _handleGenerate(context, state, controller, l10n, ref),
+              onPressed: state.isGenerating
+                  ? null
+                  : () =>
+                        _handleGenerate(context, state, controller, l10n, ref),
             ),
           ],
         ),
@@ -169,13 +190,17 @@ class CreateQrForm extends ConsumerWidget {
     );
   }
 
-  Future<void> _handlePremiumFeature(BuildContext context, WidgetRef ref) async {
+  Future<void> _handlePremiumFeature(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     // Check subscription status – show paywall for non-premium users.
     final hasPremium = await ApphudService.hasPremiumAccess();
     if (!hasPremium) {
       if (!context.mounted) return;
       // Push the paywall; 'true' is returned if the user subscribed.
-      final subscribed = await context.pushNamed<bool>(AppRoute.paywall.name) ?? false;
+      final subscribed =
+          await context.pushNamed<bool>(AppRoute.paywall.name) ?? false;
       // Invalidate the cached status so all dependants refresh.
       ref.invalidate(subscriptionStatusProvider);
       if (!subscribed) return; // User dismissed without subscribing
@@ -215,9 +240,14 @@ class CreateQrForm extends ConsumerWidget {
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(error, style: const TextStyle(fontWeight: FontWeight.w500)),
+          content: Text(
+            error,
+            style: const TextStyle(fontWeight: FontWeight.w500),
+          ),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           margin: const EdgeInsets.all(24),
         ),
       );
@@ -226,7 +256,22 @@ class CreateQrForm extends ConsumerWidget {
 
     FocusManager.instance.primaryFocus?.unfocus();
 
-    controller.generateQr(primary: primary, secondary: secondary, tertiary: tertiary);
+    final isAllowed = await ref
+        .read(usageLimitServiceProvider)
+        .consumeIfAllowed(UsageLimitAction.create);
+
+    if (!isAllowed) {
+      if (!context.mounted) return;
+      await context.pushNamed<bool>(AppRoute.paywall.name);
+      ref.invalidate(subscriptionStatusProvider);
+      return;
+    }
+
+    controller.generateQr(
+      primary: primary,
+      secondary: secondary,
+      tertiary: tertiary,
+    );
   }
 
   void _selectType(WidgetRef ref, CreateQrType type) {

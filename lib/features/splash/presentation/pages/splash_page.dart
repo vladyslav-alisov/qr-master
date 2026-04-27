@@ -24,6 +24,14 @@ class SplashPage extends ConsumerWidget {
 
           context.goNamed(route.name);
         }),
+        error: (error, stackTrace) =>
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!context.mounted) {
+                return;
+              }
+
+              context.goNamed(AppRoute.initError.name, extra: error);
+            }),
       );
     });
 
@@ -48,7 +56,9 @@ class SplashPage extends ConsumerWidget {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                    ),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -56,37 +66,39 @@ class SplashPage extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.xxl),
                         Text(
                           l10n.appTitle,
-                          style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                            fontSize: 31,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -1.1,
-                          ),
+                          style: Theme.of(context).textTheme.headlineLarge
+                              ?.copyWith(
+                                fontSize: 31,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: -1.1,
+                              ),
                         ),
                         const SizedBox(height: AppSpacing.sm),
                         Text(
                           l10n.appSlogan,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w500,
-                          ),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w500,
+                              ),
                         ),
                         const SizedBox(height: 56),
                         const LoadingDots(),
                         const SizedBox(height: 18),
                         Text(
                           decision.isLoading ? l10n.loading : l10n.opening,
-                          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                            color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w400,
-                          ),
+                          style: Theme.of(context).textTheme.bodyLarge
+                              ?.copyWith(
+                                color: AppColors.textSecondary,
+                                fontWeight: FontWeight.w400,
+                              ),
                         ),
                         const SizedBox(height: 80),
                         Text(
                           l10n.version('1.0.0'),
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium?.copyWith(color: const Color(0xFFB9BCC3)),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: const Color(0xFFB9BCC3)),
                         ),
                       ],
                     ),

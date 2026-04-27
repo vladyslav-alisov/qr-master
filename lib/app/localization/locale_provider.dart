@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:qr_master/l10n/app_localizations.dart';
 
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
   throw UnimplementedError('SharedPreferences is not set.');
@@ -29,3 +30,8 @@ class LocaleNotifier extends Notifier<Locale> {
     await prefs.setString(_localeKey, locale.languageCode);
   }
 }
+
+final appLocalizationsProvider = Provider<AppLocalizations>((ref) {
+  final locale = ref.watch(localeProvider);
+  return lookupAppLocalizations(locale);
+});

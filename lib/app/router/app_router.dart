@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:qr_master/core/services/analytics_service.dart';
 import 'package:qr_master/features/app_shell/presentation/app_shell.dart';
 import 'package:qr_master/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:qr_master/features/paywall/presentation/pages/paywall_page.dart';
 import 'package:qr_master/features/scan/domain/scan_result.dart';
 import 'package:qr_master/features/scan/presentation/pages/result_page.dart';
+import 'package:qr_master/features/splash/presentation/pages/splash_error_page.dart';
 import 'package:qr_master/features/splash/presentation/pages/splash_page.dart';
 import 'package:qr_master/features/my_qr/presentation/pages/edit_qr_page.dart';
 import 'package:qr_master/features/history/presentation/pages/history_detail_page.dart';
@@ -17,6 +19,7 @@ final routeObserverProvider = Provider<RouteObserver<ModalRoute<dynamic>>>(
 
 enum AppRoute {
   splash('/'),
+  initError('/init-error'),
   onboarding('/onboarding'),
   home('/home'),
   paywall('/paywall'),
@@ -34,12 +37,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
   return GoRouter(
     initialLocation: AppRoute.splash.path,
-    observers: [routeObserver],
+    observers: [routeObserver, ...AnalyticsService.navigatorObservers],
     routes: [
       GoRoute(
         path: AppRoute.splash.path,
         name: AppRoute.splash.name,
         builder: (context, state) => const SplashPage(),
+      ),
+      GoRoute(
+        path: AppRoute.initError.path,
+        name: AppRoute.initError.name,
+        builder: (context, state) => SplashErrorPage(error: state.extra),
       ),
       GoRoute(
         path: AppRoute.onboarding.path,
@@ -54,10 +62,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoute.paywall.path,
         name: AppRoute.paywall.name,
-        pageBuilder: (context, state) => const MaterialPage(
-          fullscreenDialog: true,
-          child: PaywallPage(),
-        ),
+        pageBuilder: (context, state) =>
+            const MaterialPage(fullscreenDialog: true, child: PaywallPage()),
       ),
       GoRoute(
         path: AppRoute.scanResult.path,

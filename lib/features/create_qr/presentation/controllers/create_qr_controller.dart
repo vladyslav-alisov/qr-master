@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qr_master/core/services/analytics_service.dart';
 import 'package:qr_master/core/services/share_service.dart';
 import 'package:qr_master/features/history/application/history_mutation_service.dart';
 import 'package:qr_master/features/history/domain/entities/qr_scan.dart';
@@ -71,6 +72,7 @@ class CreateQrController extends Notifier<CreateQrState> {
   CreateQrState build() => const CreateQrState();
 
   void selectType(CreateQrType type) {
+    AnalyticsService.logCreateQrTypeSelected(type);
     state = state.copyWith(
       selectedType: type,
       clearGeneratedValue: true,
@@ -105,6 +107,7 @@ class CreateQrController extends Notifier<CreateQrState> {
       generatedTitle: generated.title,
       generatedType: state.selectedType,
     );
+    AnalyticsService.logQrGenerated(state.selectedType);
   }
 
   void reset() {
@@ -134,6 +137,7 @@ class CreateQrController extends Notifier<CreateQrState> {
         );
 
     state = state.copyWith(isSaving: false, isSaved: true);
+    AnalyticsService.logCreatedQrSaved(generatedType);
   }
 
   Future<void> shareGeneratedQr() async {
@@ -144,6 +148,9 @@ class CreateQrController extends Notifier<CreateQrState> {
     }
 
     await ref.read(shareServiceProvider).shareText(value);
+    AnalyticsService.logCreatedQrShared(
+      state.generatedType ?? state.selectedType,
+    );
   }
 
   String? _normalizeUrlInput(String input) {
@@ -238,7 +245,8 @@ class CreateQrController extends Notifier<CreateQrState> {
 
     return _GeneratedQr(
       payload: payload.toString(),
-      title: name, // If name is empty, empty string returned, fallback handled in save
+      title:
+          name, // If name is empty, empty string returned, fallback handled in save
     );
   }
 

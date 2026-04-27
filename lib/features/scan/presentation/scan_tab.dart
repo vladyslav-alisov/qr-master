@@ -4,6 +4,10 @@ import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_master/app/router/app_router.dart';
 import 'package:qr_master/app/theme/app_theme.dart';
+import 'package:qr_master/core/services/ad_mob_service.dart';
+import 'package:qr_master/core/services/analytics_service.dart';
+import 'package:qr_master/core/services/apphud_service.dart';
+import 'package:qr_master/core/services/usage_limit_service.dart';
 import 'package:qr_master/core/widgets/app_tab_header.dart';
 import 'package:qr_master/features/app_shell/presentation/controllers/home_tab_controller.dart';
 import 'package:qr_master/features/scan/domain/scan_result.dart';
@@ -18,11 +22,13 @@ class ScanTab extends ConsumerStatefulWidget {
   ConsumerState<ScanTab> createState() => _ScanTabState();
 }
 
-class _ScanTabState extends ConsumerState<ScanTab> with WidgetsBindingObserver, RouteAware {
+class _ScanTabState extends ConsumerState<ScanTab>
+    with WidgetsBindingObserver, RouteAware {
   RouteObserver<ModalRoute<dynamic>>? _routeObserver;
   ModalRoute<dynamic>? _subscribedRoute;
   bool _isRouteVisible = true;
   bool _isAppResumed = true;
+  bool _isShowingLimitPaywall = false;
 
   @override
   void initState() {
@@ -91,9 +97,12 @@ class _ScanTabState extends ConsumerState<ScanTab> with WidgetsBindingObserver, 
 
   void _syncScannerVisibility() {
     final currentTab = ref.read(homeTabControllerProvider);
-    final shouldBeActive = currentTab == HomeTab.scan && _isRouteVisible && _isAppResumed;
+    final shouldBeActive =
+        currentTab == HomeTab.scan && _isRouteVisible && _isAppResumed;
 
-    ref.read(scanControllerProvider.notifier).setScannerVisibility(shouldBeActive);
+    ref
+        .read(scanControllerProvider.notifier)
+        .setScannerVisibility(shouldBeActive);
   }
 
   @override
@@ -112,7 +121,8 @@ class _ScanTabState extends ConsumerState<ScanTab> with WidgetsBindingObserver, 
         return;
       }
 
-      final shouldBeActive = currentTab == HomeTab.scan && _isRouteVisible && _isAppResumed;
+      final shouldBeActive =
+          currentTab == HomeTab.scan && _isRouteVisible && _isAppResumed;
       scanController.setScannerVisibility(shouldBeActive);
     });
 
@@ -122,47 +132,129 @@ class _ScanTabState extends ConsumerState<ScanTab> with WidgetsBindingObserver, 
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-                  _ScannerInfoCard(isScannerActive: scanState.isScannerActive),
-                  const SizedBox(height: 16),
-                  _ScannerViewport(
-                    isAnalyzing: scanState.isAnalyzing,
-                    child: MobileScanner(
-                      controller: scanController.scannerController,
-                      onDetect: (capture) async {
-                        final result = await scanController.handleDetection(capture);
+            _ScannerInfoCard(isScannerActive: scanState.isScannerActive),
+            const SizedBox(height: 16),
+            _ScannerViewport(
+              isAnalyzing: scanState.isAnalyzing,
+              child: MobileScanner(
+                controller: scanController.scannerController,
+                onDetect: (capture) async {
+                  final result = await scanController.handleDetection(capture);
 
-                        if (result == null || !context.mounted) {
-                          return;
-                        }
+                  if (result == null || !context.mounted) {
+                    return;
+                  }
 
-                        await context.pushNamed(AppRoute.scanResult.name, extra: result);
+                  final isAllowed = await ref
+                      .read(usageLimitServiceProvider)
+                      .consumeIfAllowed(UsageLimitAction.scan);
 
-                        if (!mounted) {
-                          return;
-                        }
+                  if (!isAllowed) {
+                    AnalyticsService.logScanLimitReached();
+                    await _showDailyLimitPaywall();
 
-                        final shouldResumeScanning =
-                            ref.read(homeTabControllerProvider) == HomeTab.scan && _isRouteVisible && _isAppResumed;
+                    if (!mounted) {
+                      return;
+                    }
 
-                        await scanController.onResultFlowFinished(shouldResumeScanning: shouldResumeScanning);
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _ScannerControls(
-                    scanState: scanState,
-                    currentTab: currentTab,
-                    isRouteVisible: _isRouteVisible,
-                    isAppResumed: _isAppResumed,
-                    scanController: scanController,
-                    onGalleryResult: (result) async {
-                      await context.pushNamed(AppRoute.scanResult.name, extra: result);
-                    },
-                  ),
-                ],
+                    final shouldResumeScanning =
+                        ref.read(homeTabControllerProvider) == HomeTab.scan &&
+                        _isRouteVisible &&
+                        _isAppResumed;
+
+                    await scanController.onResultFlowFinished(
+                      shouldResumeScanning: shouldResumeScanning,
+                    );
+                    return;
+                  }
+
+                  if (!context.mounted) {
+                    return;
+                  }
+
+                  await context.pushNamed(
+                    AppRoute.scanResult.name,
+                    extra: result,
+                  );
+                  await _showPostScanInterstitialIfNeeded();
+
+                  if (!mounted) {
+                    return;
+                  }
+
+                  final shouldResumeScanning =
+                      ref.read(homeTabControllerProvider) == HomeTab.scan &&
+                      _isRouteVisible &&
+                      _isAppResumed;
+
+                  await scanController.onResultFlowFinished(
+                    shouldResumeScanning: shouldResumeScanning,
+                  );
+                },
               ),
+            ),
+            const SizedBox(height: 16),
+            _ScannerControls(
+              scanState: scanState,
+              currentTab: currentTab,
+              isRouteVisible: _isRouteVisible,
+              isAppResumed: _isAppResumed,
+              scanController: scanController,
+              onGalleryResult: (result) async {
+                final isAllowed = await ref
+                    .read(usageLimitServiceProvider)
+                    .consumeIfAllowed(UsageLimitAction.scan);
+
+                if (!isAllowed) {
+                  AnalyticsService.logScanLimitReached();
+                  await _showDailyLimitPaywall();
+                  return;
+                }
+
+                if (!context.mounted) {
+                  return;
+                }
+
+                await context.pushNamed(
+                  AppRoute.scanResult.name,
+                  extra: result,
+                );
+                await _showPostScanInterstitialIfNeeded();
+              },
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  Future<void> _showPostScanInterstitialIfNeeded() async {
+    try {
+      final shouldShowAds = await ref.read(adsEnabledProvider.future);
+
+      if (!mounted || !shouldShowAds) {
+        return;
+      }
+
+      await ref.read(adMobServiceProvider).showInterstitialAd();
+    } catch (_) {
+      // Ad display should never block the scanner result flow.
+    }
+  }
+
+  Future<void> _showDailyLimitPaywall() async {
+    if (_isShowingLimitPaywall || !mounted) {
+      return;
+    }
+
+    _isShowingLimitPaywall = true;
+    await context.pushNamed<bool>(AppRoute.paywall.name);
+
+    if (mounted) {
+      ref.invalidate(subscriptionStatusProvider);
+    }
+
+    _isShowingLimitPaywall = false;
   }
 }
 
@@ -180,14 +272,27 @@ class _ScannerInfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 4))],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Row(
         children: [
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.1), shape: BoxShape.circle),
-            child: const Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 24),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.info_outline_rounded,
+              color: AppColors.primary,
+              size: 24,
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -196,11 +301,15 @@ class _ScannerInfoCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.alignQrCode,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 Text(
                   isScannerActive ? l10n.keepSteady : l10n.scannerPaused,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: AppColors.textSecondary),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
                 ),
               ],
             ),
@@ -230,7 +339,11 @@ class _ScannerViewport extends StatelessWidget {
             color: Colors.black,
             borderRadius: BorderRadius.circular(AppRadii.scanner),
             boxShadow: [
-              BoxShadow(color: AppColors.primary.withValues(alpha: 0.16), blurRadius: 24, offset: const Offset(0, 10)),
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.16),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
             ],
           ),
           child: ClipRRect(
@@ -243,7 +356,9 @@ class _ScannerViewport extends StatelessWidget {
                 if (isAnalyzing)
                   Container(
                     color: Colors.black.withValues(alpha: 0.44),
-                    child: const Center(child: CircularProgressIndicator(color: Colors.white)),
+                    child: const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    ),
                   ),
               ],
             ),
@@ -278,13 +393,21 @@ class _ScannerControls extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadii.xxl),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 20, offset: const Offset(0, 6))],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _ScannerAction(
-            icon: scanState.isFlashOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+            icon: scanState.isFlashOn
+                ? Icons.flash_on_rounded
+                : Icons.flash_off_rounded,
             label: AppLocalizations.of(context)!.flash,
             isActive: scanState.isFlashOn,
             onTap: scanController.toggleFlash,
@@ -304,13 +427,19 @@ class _ScannerControls extends StatelessWidget {
                 await onGalleryResult(result);
 
                 await scanController.onResultFlowFinished(
-                  shouldResumeScanning: currentTab == HomeTab.scan && isRouteVisible && isAppResumed,
+                  shouldResumeScanning:
+                      currentTab == HomeTab.scan &&
+                      isRouteVisible &&
+                      isAppResumed,
                 );
                 return;
               }
 
               await scanController.onResultFlowFinished(
-                shouldResumeScanning: currentTab == HomeTab.scan && isRouteVisible && isAppResumed,
+                shouldResumeScanning:
+                    currentTab == HomeTab.scan &&
+                    isRouteVisible &&
+                    isAppResumed,
               );
             },
           ),
@@ -321,7 +450,12 @@ class _ScannerControls extends StatelessWidget {
 }
 
 class _ScannerAction extends StatelessWidget {
-  const _ScannerAction({required this.icon, required this.label, required this.onTap, this.isActive = false});
+  const _ScannerAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.isActive = false,
+  });
 
   final IconData icon;
   final String label;
@@ -342,15 +476,25 @@ class _ScannerAction extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                color: isActive ? AppColors.primary : Colors.grey.withValues(alpha: 0.1),
+                color: isActive
+                    ? AppColors.primary
+                    : Colors.grey.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: isActive ? Colors.white : const Color(0xFF555555), size: 26),
+              child: Icon(
+                icon,
+                color: isActive ? Colors.white : const Color(0xFF555555),
+                size: 26,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               label,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.grey.shade700,
+              ),
             ),
           ],
         ),

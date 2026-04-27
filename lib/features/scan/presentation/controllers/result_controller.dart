@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:qr_master/core/services/analytics_service.dart';
 import 'package:qr_master/core/services/connectivity_service.dart';
 import 'package:qr_master/core/services/contacts_service.dart';
 import 'package:qr_master/core/services/share_service.dart';
@@ -47,15 +48,27 @@ class ResultController extends Notifier<ResultState> {
   Future<void> openLink(String url) async {
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
+      AnalyticsService.logEvent(
+        'scan_result_action',
+        parameters: {'action': 'open_link'},
+      );
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
   }
 
   Future<void> copyToClipboard(String text) async {
+    AnalyticsService.logEvent(
+      'scan_result_action',
+      parameters: {'action': 'copy'},
+    );
     await ref.read(shareServiceProvider).copyToClipboard(text);
   }
 
   Future<void> shareResult(String text) async {
+    AnalyticsService.logEvent(
+      'scan_result_action',
+      parameters: {'action': 'share'},
+    );
     await ref.read(shareServiceProvider).shareText(text);
   }
 
@@ -69,6 +82,7 @@ class ResultController extends Notifier<ResultState> {
         title: result.displayValue,
       );
       ref.read(historyMutationServiceProvider).saveScan(qrScan);
+      AnalyticsService.logScanResultAction(action: 'save', type: result.type);
       state = state.copyWith(isSaving: false, saveSuccess: true);
     } catch (e) {
       debugPrint('Error saving to history: $e');
@@ -79,7 +93,16 @@ class ResultController extends Notifier<ResultState> {
   Future<void> connectToWiFi(String ssid, String? password) async {
     state = state.copyWith(isConnecting: true);
     try {
-      final success = await ref.read(connectivityServiceProvider).connectToWifi(ssid, password);
+      final success = await ref
+          .read(connectivityServiceProvider)
+          .connectToWifi(ssid, password);
+      AnalyticsService.logEvent(
+        'scan_result_action',
+        parameters: {
+          'action': 'connect_wifi',
+          'success': success ? 'true' : 'false',
+        },
+      );
       if (!success) {
         state = state.copyWith(isConnecting: false, showWifiDialog: true);
       }
@@ -95,8 +118,15 @@ class ResultController extends Notifier<ResultState> {
   }
 
   Future<void> addToContacts(ScanResult result) async {
+    AnalyticsService.logScanResultAction(
+      action: 'add_contact',
+      type: result.type,
+    );
     await ref.read(contactsServiceProvider).addContact(result);
   }
 }
 
-final resultControllerProvider = NotifierProvider.autoDispose<ResultController, ResultState>(ResultController.new);
+final resultControllerProvider =
+    NotifierProvider.autoDispose<ResultController, ResultState>(
+      ResultController.new,
+    );

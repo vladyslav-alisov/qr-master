@@ -173,5 +173,9 @@
   "editQrCode": "Edit QR Code",
   "updateQrCode": "Update QR Code",
   "updating": "Updating...",
-  "qrUpdated": "QR code updated"
+  "qrUpdated": "QR code updated",
+  "errorLoadPlans": "Unable to load subscription plans. Please check your internet connection and try again.",
+  "errorPurchaseFailed": "Purchase failed. Please try again.",
+  "errorRestoreFailed": "Restore failed. Please try again.",
+  "errorUnknown": "An unexpected error occurred. Please try again."
 }

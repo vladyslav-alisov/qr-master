@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:qr_master/app/theme/app_theme.dart';
 import 'package:qr_master/core/widgets/app_primary_button.dart';
 import 'package:qr_master/core/widgets/app_tab_header.dart';
 import 'package:qr_master/features/create_qr/presentation/controllers/create_qr_controller.dart';
@@ -8,7 +7,6 @@ import 'package:qr_master/features/create_qr/presentation/widgets/content_fields
 import 'package:qr_master/features/create_qr/presentation/widgets/content_type_chip.dart';
 import 'package:qr_master/features/history/domain/entities/qr_scan.dart';
 import 'package:qr_master/features/my_qr/presentation/controllers/my_qr_controller.dart';
-import 'package:qr_master/features/scan/domain/scan_result.dart';
 import 'package:qr_master/l10n/app_localizations.dart';
 
 /// Parses the raw QR value back into editable fields based on the type.

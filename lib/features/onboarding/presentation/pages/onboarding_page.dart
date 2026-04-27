@@ -84,6 +84,26 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     context.goNamed(AppRoute.home.name);
   }
 
+  Future<void> _handleSkip() async {
+    await ref.read(onboardingControllerProvider.notifier).completeOnboarding();
+
+    if (!mounted) {
+      return;
+    }
+
+    final completionState = ref.read(onboardingControllerProvider);
+
+    if (completionState.hasError) {
+      // If there's an error saving the onboarding state, we still want to let the user proceed
+      // but maybe they'll see onboarding again. For now, just continue.
+    }
+
+    await context.pushNamed(AppRoute.paywall.name);
+
+    if (!mounted) return;
+    context.goNamed(AppRoute.home.name);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -174,7 +194,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           TextButton(
-                            onPressed: isSaving ? null : () => context.goNamed(AppRoute.home.name),
+                            onPressed: isSaving ? null : _handleSkip,
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.textSecondary,
                               textStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w500),

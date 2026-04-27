@@ -529,4 +529,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get qrUpdated => 'QR code updated';
+
+  @override
+  String get errorLoadPlans =>
+      'Unable to load subscription plans. Please check your internet connection and try again.';
+
+  @override
+  String get errorPurchaseFailed => 'Purchase failed. Please try again.';
+
+  @override
+  String get errorRestoreFailed => 'Restore failed. Please try again.';
+
+  @override
+  String get errorUnknown => 'An unexpected error occurred. Please try again.';
 }

@@ -1063,6 +1063,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'QR code updated'**
   String get qrUpdated;
+
+  /// No description provided for @errorLoadPlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load subscription plans. Please check your internet connection and try again.'**
+  String get errorLoadPlans;
+
+  /// No description provided for @errorPurchaseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase failed. Please try again.'**
+  String get errorPurchaseFailed;
+
+  /// No description provided for @errorRestoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore failed. Please try again.'**
+  String get errorRestoreFailed;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'An unexpected error occurred. Please try again.'**
+  String get errorUnknown;
 }
 
 class _AppLocalizationsDelegate
