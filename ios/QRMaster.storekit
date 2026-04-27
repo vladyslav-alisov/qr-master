@@ -1,11 +1,12 @@
 {
+  "appName" : "QR Master",
   "appPolicies" : {
     "eula" : "",
     "policies" : [
       {
         "locale" : "en_US",
-        "policyText" : "",
-        "policyURL" : ""
+        "policyText" : "Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period.",
+        "policyURL" : "https://com.nicfuno.sonicforgeflow/terms"
       }
     ]
   },
@@ -81,15 +82,15 @@
           "codeOffers" : [
 
           ],
-          "displayPrice" : "9.99",
+          "displayPrice" : "7.99",
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "949CDF57",
           "introductoryOffer" : null,
           "localizations" : [
             {
-              "description" : "",
-              "displayName" : "",
+              "description" : "Unlimited scans, QR creation, saved history, and no ads.",
+              "displayName" : "QR Master Monthly",
               "locale" : "en_US"
             }
           ],
@@ -109,15 +110,15 @@
           "codeOffers" : [
 
           ],
-          "displayPrice" : "5.99",
+          "displayPrice" : "3.99",
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "2D213288",
           "introductoryOffer" : null,
           "localizations" : [
             {
-              "description" : "",
-              "displayName" : "",
+              "description" : "Unlimited scans, QR creation, saved history, and no ads.",
+              "displayName" : "QR Master Weekly",
               "locale" : "en_US"
             }
           ],

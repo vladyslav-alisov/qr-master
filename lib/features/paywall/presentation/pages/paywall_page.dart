@@ -21,21 +21,22 @@ class PaywallPage extends ConsumerWidget {
   }
 
   Future<void> _onContinue(BuildContext context, WidgetRef ref) async {
-    final success = await ref.read(paywallControllerProvider.notifier).purchase();
+    final success = await ref
+        .read(paywallControllerProvider.notifier)
+        .purchase();
     if (success && context.mounted) context.pop(true);
   }
 
   Future<void> _onRestore(BuildContext context, WidgetRef ref) async {
-    final hasAccess =
-        await ref.read(paywallControllerProvider.notifier).restorePurchases();
+    final hasAccess = await ref
+        .read(paywallControllerProvider.notifier)
+        .restorePurchases();
     if (!context.mounted) return;
     final l10n = AppLocalizations.of(context)!;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          hasAccess
-              ? l10n.purchasesRestored
-              : l10n.noActiveSubscription,
+          hasAccess ? l10n.purchasesRestored : l10n.noActiveSubscription,
         ),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -48,6 +49,19 @@ class PaywallPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(paywallControllerProvider);
+
+    ref.listen<String?>(
+      paywallControllerProvider.select((state) => state.actionErrorMessage),
+      (previous, next) {
+        if (next == null || next == previous) {
+          return;
+        }
+
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(_floatingSnackBar(context, next, isError: true));
+      },
+    );
 
     return Scaffold(
       backgroundColor: const Color(0xFFEAF6FF),
@@ -85,8 +99,10 @@ class PaywallPage extends ConsumerWidget {
               children: [
                 // Top bar: close + restore
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -115,13 +131,15 @@ class PaywallPage extends ConsumerWidget {
                                   ? null
                                   : () => _onRestore(context, ref),
                               style: TextButton.styleFrom(
-                               foregroundColor: AppColors.primaryDark,
+                                foregroundColor: AppColors.primaryDark,
                                 textStyle: const TextStyle(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 15,
                                 ),
                               ),
-                              child: Text(AppLocalizations.of(context)!.restore),
+                              child: Text(
+                                AppLocalizations.of(context)!.restore,
+                              ),
                             ),
                     ],
                   ),
@@ -156,9 +174,7 @@ class PaywallPage extends ConsumerWidget {
                         Text(
                           AppLocalizations.of(context)!.unlockFullQrTools,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium
+                          style: Theme.of(context).textTheme.headlineMedium
                               ?.copyWith(
                                 fontSize: 26,
                                 fontWeight: FontWeight.w800,
@@ -168,7 +184,9 @@ class PaywallPage extends ConsumerWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          AppLocalizations.of(context)!.unlockFeaturesDescription,
+                          AppLocalizations.of(
+                            context,
+                          )!.unlockFeaturesDescription,
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,
@@ -181,10 +199,11 @@ class PaywallPage extends ConsumerWidget {
                         // ── Features ─────────────────────────────────────────
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
                           decoration: BoxDecoration(
-                            color:
-                                AppColors.surface.withValues(alpha: 0.8),
+                            color: AppColors.surface.withValues(alpha: 0.8),
                             borderRadius: BorderRadius.circular(AppRadii.xl),
                             boxShadow: const [AppShadows.card],
                           ),
@@ -192,32 +211,50 @@ class PaywallPage extends ConsumerWidget {
                             children: [
                               PaywallFeatureRow(
                                 icon: Icons.all_inclusive_rounded,
-                                title: AppLocalizations.of(context)!.unlimitedScans,
-                                subtitle: AppLocalizations.of(context)!.unlimitedScansSubtitle,
+                                title: AppLocalizations.of(
+                                  context,
+                                )!.unlimitedScans,
+                                subtitle: AppLocalizations.of(
+                                  context,
+                                )!.unlimitedScansSubtitle,
                               ),
                               const Divider(height: 1, color: AppColors.border),
                               PaywallFeatureRow(
                                 icon: Icons.create_rounded,
-                                title: AppLocalizations.of(context)!.createAllQrTypes,
-                                subtitle: AppLocalizations.of(context)!.createAllQrTypesSubtitle,
+                                title: AppLocalizations.of(
+                                  context,
+                                )!.createAllQrTypes,
+                                subtitle: AppLocalizations.of(
+                                  context,
+                                )!.createAllQrTypesSubtitle,
                               ),
                               const Divider(height: 1, color: AppColors.border),
                               PaywallFeatureRow(
                                 icon: Icons.block_rounded,
                                 title: AppLocalizations.of(context)!.noAds,
-                                subtitle: AppLocalizations.of(context)!.noAdsSubtitle,
+                                subtitle: AppLocalizations.of(
+                                  context,
+                                )!.noAdsSubtitle,
                               ),
                               const Divider(height: 1, color: AppColors.border),
                               PaywallFeatureRow(
                                 icon: Icons.cloud_upload_rounded,
-                                title: AppLocalizations.of(context)!.cloudBackup,
-                                subtitle: AppLocalizations.of(context)!.cloudBackupSubtitle,
+                                title: AppLocalizations.of(
+                                  context,
+                                )!.cloudBackup,
+                                subtitle: AppLocalizations.of(
+                                  context,
+                                )!.cloudBackupSubtitle,
                               ),
                               const Divider(height: 1, color: AppColors.border),
                               PaywallFeatureRow(
                                 icon: Icons.bar_chart_rounded,
-                                title: AppLocalizations.of(context)!.advancedAnalytics,
-                                subtitle: AppLocalizations.of(context)!.advancedAnalyticsSubtitle,
+                                title: AppLocalizations.of(
+                                  context,
+                                )!.advancedAnalytics,
+                                subtitle: AppLocalizations.of(
+                                  context,
+                                )!.advancedAnalyticsSubtitle,
                               ),
                             ],
                           ),
@@ -236,7 +273,9 @@ class PaywallPage extends ConsumerWidget {
                             state.errorMessage!,
                             textAlign: TextAlign.center,
                             style: const TextStyle(
-                                color: AppColors.destructive, fontSize: 14),
+                              color: AppColors.destructive,
+                              fontSize: 14,
+                            ),
                           ),
                           const SizedBox(height: 12),
                           TextButton(
@@ -271,15 +310,18 @@ class PaywallPage extends ConsumerWidget {
                           child: ElevatedButton(
                             onPressed: (state.isLoading || state.isBusy)
                                 ? null
+                                : state.productFor(state.selectedPlan) == null
+                                ? null
                                 : () => _onContinue(context, ref),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppColors.primaryDark,
                               foregroundColor: Colors.white,
-                              disabledBackgroundColor:
-                                  AppColors.primaryDark.withValues(alpha: 0.5),
+                              disabledBackgroundColor: AppColors.primaryDark
+                                  .withValues(alpha: 0.5),
                               shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.circular(AppRadii.xl),
+                                borderRadius: BorderRadius.circular(
+                                  AppRadii.xl,
+                                ),
                               ),
                               elevation: 0,
                             ),
@@ -293,7 +335,9 @@ class PaywallPage extends ConsumerWidget {
                                     ),
                                   )
                                 : Text(
-                                    AppLocalizations.of(context)!.continueButton,
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.continueButton,
                                     style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
@@ -306,37 +350,49 @@ class PaywallPage extends ConsumerWidget {
 
                         // ── Fine print ────────────────────────────────────────
                         Text(
-                          AppLocalizations.of(context)!.autoRenewableCancelAnytime,
+                          AppLocalizations.of(
+                            context,
+                          )!.autoRenewableCancelAnytime,
                           style: const TextStyle(
-                              fontSize: 12, color: AppColors.textTertiary),
+                            fontSize: 12,
+                            color: AppColors.textTertiary,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         RichText(
                           textAlign: TextAlign.center,
                           text: TextSpan(
                             style: const TextStyle(
-                                fontSize: 12, color: AppColors.textTertiary),
+                              fontSize: 12,
+                              color: AppColors.textTertiary,
+                            ),
                             children: [
                               TextSpan(
-                                text: AppLocalizations.of(context)!.termsOfService,
+                                text: AppLocalizations.of(
+                                  context,
+                                )!.termsOfService,
                                 style: const TextStyle(
                                   decoration: TextDecoration.underline,
                                   color: AppColors.textSecondary,
                                 ),
                                 recognizer: TapGestureRecognizer()
                                   ..onTap = () => _launchUrl(
-                                      'https://com.nicfuno.sonicforgeflow/terms'),
+                                    'https://com.nicfuno.sonicforgeflow/terms',
+                                  ),
                               ),
                               const TextSpan(text: '   •   '),
                               TextSpan(
-                                text: AppLocalizations.of(context)!.privacyPolicy,
+                                text: AppLocalizations.of(
+                                  context,
+                                )!.privacyPolicy,
                                 style: const TextStyle(
                                   decoration: TextDecoration.underline,
                                   color: AppColors.textSecondary,
                                 ),
                                 recognizer: TapGestureRecognizer()
                                   ..onTap = () => _launchUrl(
-                                      'https://com.nicfuno.sonicforgeflow/privacy'),
+                                    'https://com.nicfuno.sonicforgeflow/privacy',
+                                  ),
                               ),
                             ],
                           ),
@@ -350,6 +406,20 @@ class PaywallPage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+
+  SnackBar _floatingSnackBar(
+    BuildContext context,
+    String message, {
+    bool isError = false,
+  }) {
+    return SnackBar(
+      content: Text(message),
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: isError ? AppColors.destructive : null,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      margin: const EdgeInsets.all(16),
     );
   }
 
@@ -376,11 +446,16 @@ class PaywallPage extends ConsumerWidget {
         if (pd != null) {
           // Try one-time purchase price first, then subscription offer
           final otpPrice = pd.oneTimePurchaseOfferDetails?.formattedPrice;
-          final subPrice = pd.subscriptionOfferDetails?.firstOrNull
+          final subPrice = pd
+              .subscriptionOfferDetails
+              ?.firstOrNull
               ?.pricingPhases
               .firstOrNull
               ?.formattedPrice;
-          price = otpPrice ?? subPrice ?? (plan == PaywallPlan.weekly ? '\$3.99' : '\$7.99');
+          price =
+              otpPrice ??
+              subPrice ??
+              (plan == PaywallPlan.weekly ? '\$3.99' : '\$7.99');
         } else {
           price = plan == PaywallPlan.weekly ? '\$3.99' : '\$7.99';
         }
@@ -395,18 +470,17 @@ class PaywallPage extends ConsumerWidget {
         plan: plan,
         isSelected: state.selectedPlan == plan,
         price: price,
-        period: plan == PaywallPlan.weekly 
-            ? AppLocalizations.of(context)!.weekScale 
+        period: plan == PaywallPlan.weekly
+            ? AppLocalizations.of(context)!.weekScale
             : AppLocalizations.of(context)!.monthScale,
-        caption: plan == PaywallPlan.weekly 
-            ? AppLocalizations.of(context)!.threeDayTrial 
+        caption: plan == PaywallPlan.weekly
+            ? AppLocalizations.of(context)!.threeDayTrial
             : AppLocalizations.of(context)!.cancelAnytime,
-        badge: plan == PaywallPlan.weekly 
-            ? AppLocalizations.of(context)!.mostPopular 
+        badge: plan == PaywallPlan.weekly
+            ? AppLocalizations.of(context)!.mostPopular
             : null,
-        onTap: () => ref
-            .read(paywallControllerProvider.notifier)
-            .selectPlan(plan),
+        onTap: () =>
+            ref.read(paywallControllerProvider.notifier).selectPlan(plan),
       ),
     );
   }

@@ -14,6 +14,7 @@ final class PaywallState {
     this.isPurchasing = false,
     this.isRestoring = false,
     this.errorMessage,
+    this.actionErrorMessage,
   });
 
   final ApphudPaywall? paywall;
@@ -23,9 +24,13 @@ final class PaywallState {
   final bool isPurchasing;
   final bool isRestoring;
   final String? errorMessage;
+  final String? actionErrorMessage;
 
   bool get hasError => errorMessage != null;
   bool get isBusy => isPurchasing || isRestoring;
+  bool get hasRequiredProducts =>
+      productFor(PaywallPlan.weekly) != null &&
+      productFor(PaywallPlan.monthly) != null;
 
   /// Returns the [ApphudProduct] for [plan], or `null` if not yet loaded.
   ApphudProduct? productFor(PaywallPlan plan) {
@@ -33,7 +38,8 @@ final class PaywallState {
     const monthlyId = 'sonicforge_monthly';
     try {
       return products.firstWhere(
-        (p) => p.productId == (plan == PaywallPlan.weekly ? weeklyId : monthlyId),
+        (p) =>
+            p.productId == (plan == PaywallPlan.weekly ? weeklyId : monthlyId),
       );
     } catch (_) {
       return null;
@@ -48,6 +54,7 @@ final class PaywallState {
     bool? isPurchasing,
     bool? isRestoring,
     Object? errorMessage = _sentinel,
+    Object? actionErrorMessage = _sentinel,
   }) {
     return PaywallState(
       paywall: paywall ?? this.paywall,
@@ -59,6 +66,9 @@ final class PaywallState {
       errorMessage: errorMessage == _sentinel
           ? this.errorMessage
           : errorMessage as String?,
+      actionErrorMessage: actionErrorMessage == _sentinel
+          ? this.actionErrorMessage
+          : actionErrorMessage as String?,
     );
   }
 }

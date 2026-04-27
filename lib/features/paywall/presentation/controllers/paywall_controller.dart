@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_master/app/localization/locale_provider.dart';
 import 'package:qr_master/core/services/analytics_service.dart';
@@ -12,7 +13,11 @@ class PaywallController extends Notifier<PaywallState> {
   }
 
   Future<void> _loadPaywall() async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
+    state = state.copyWith(
+      isLoading: true,
+      errorMessage: null,
+      actionErrorMessage: null,
+    );
     final l10n = ref.read(appLocalizationsProvider);
 
     try {
@@ -26,6 +31,21 @@ class PaywallController extends Notifier<PaywallState> {
       }
 
       final products = ApphudService.productsFromPaywall(paywall);
+      final nextState = state.copyWith(products: products);
+      if (!nextState.hasRequiredProducts) {
+        debugPrint(
+          '[AppHud] Required products are unavailable. Loaded product IDs: '
+          '${products.map((product) => product.productId).join(', ')}',
+        );
+        state = state.copyWith(
+          isLoading: false,
+          paywall: paywall,
+          products: products,
+          errorMessage: l10n.errorLoadPlans,
+        );
+        return;
+      }
+
       await ApphudService.paywallShown(paywall);
       AnalyticsService.logPaywallShown(paywallId: paywall.identifier);
 
@@ -46,7 +66,7 @@ class PaywallController extends Notifier<PaywallState> {
 
   void selectPlan(PaywallPlan plan) {
     if (state.selectedPlan == plan) return;
-    state = state.copyWith(selectedPlan: plan, errorMessage: null);
+    state = state.copyWith(selectedPlan: plan, actionErrorMessage: null);
     AnalyticsService.logPaywallPlanSelected(plan.name);
   }
 
@@ -54,11 +74,11 @@ class PaywallController extends Notifier<PaywallState> {
     final l10n = ref.read(appLocalizationsProvider);
     final product = state.productFor(state.selectedPlan);
     if (product == null) {
-      state = state.copyWith(errorMessage: l10n.errorUnknown);
+      state = state.copyWith(actionErrorMessage: l10n.errorPurchaseFailed);
       return false;
     }
 
-    state = state.copyWith(isPurchasing: true, errorMessage: null);
+    state = state.copyWith(isPurchasing: true, actionErrorMessage: null);
     AnalyticsService.logPurchaseStarted(state.selectedPlan.name);
 
     try {
@@ -66,9 +86,10 @@ class PaywallController extends Notifier<PaywallState> {
 
       if (result.error != null) {
         AnalyticsService.logPurchaseFailed(state.selectedPlan.name);
+        debugPrint('[AppHud] Purchase failed: ${result.error!.message}');
         state = state.copyWith(
           isPurchasing: false,
-          errorMessage: result.error!.message,
+          actionErrorMessage: l10n.errorPurchaseFailed,
         );
         return false;
       }
@@ -79,9 +100,10 @@ class PaywallController extends Notifier<PaywallState> {
       return true;
     } catch (e) {
       AnalyticsService.logPurchaseFailed(state.selectedPlan.name);
+      debugPrint('[AppHud] Purchase exception: $e');
       state = state.copyWith(
         isPurchasing: false,
-        errorMessage: l10n.errorPurchaseFailed,
+        actionErrorMessage: l10n.errorPurchaseFailed,
       );
       return false;
     }
@@ -89,7 +111,7 @@ class PaywallController extends Notifier<PaywallState> {
 
   Future<bool> restorePurchases() async {
     final l10n = ref.read(appLocalizationsProvider);
-    state = state.copyWith(isRestoring: true, errorMessage: null);
+    state = state.copyWith(isRestoring: true, actionErrorMessage: null);
 
     try {
       await ApphudService.restorePurchases();
@@ -102,9 +124,10 @@ class PaywallController extends Notifier<PaywallState> {
       return hasActive;
     } catch (e) {
       AnalyticsService.logRestorePurchases(success: false);
+      debugPrint('[AppHud] Restore exception: $e');
       state = state.copyWith(
         isRestoring: false,
-        errorMessage: l10n.errorRestoreFailed,
+        actionErrorMessage: l10n.errorRestoreFailed,
       );
       return false;
     }
